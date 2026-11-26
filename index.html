@@ -351,6 +351,12 @@ body.inspArm #inspBtn{background:rgba(234,88,12,.9);border-color:#fed7aa}
   #houseBtn{top:calc(60px + var(--sat))}
   #stampBtn{top:calc(112px + var(--sat))}
 }
+#evtBanner .bfb{margin:10px auto;padding:10px 12px;border-radius:16px;background:linear-gradient(160deg,#16161c,#050507);color:#fff;border:3px solid #f4c832;text-align:left;font-weight:700;line-height:1.7}
+#evtBanner .bfb-h{display:flex;align-items:center;gap:8px;font-size:17px}
+#evtBanner .bfb-p{font-size:26px;display:inline-block;animation:evtbSwing 1.2s ease-in-out infinite alternate;transform-origin:50% 90%}
+#evtBanner .bfb-d{margin-left:auto;font-size:13px;color:#f4c832}
+#evtBanner .bfb-t{font-size:13px;color:#fff3c4;margin-top:2px}
+#evtBanner .bfb-t b{color:#f4c832}
 /* ハロウィン */
 #hwBtn{position:absolute;right:calc(8px + var(--sar));top:calc(124px + var(--sat));background:rgba(124,45,18,.82);border-color:#fdba74}
 #hwBtn.pulse{animation:hwPulse 1s ease-in-out infinite alternate}
@@ -487,7 +493,8 @@ const B = {
   TABLE: 37, CHAIR: 38, BED: 39, SHELF: 40, LAMP: 41, DOOR: 42, DOOR_OPEN: 43, KITCHEN: 44,   // いえと かぐ(furn)
   KAWARA: 45, SHISA: 46, TATAMI: 47,
   LAVA: 48, BASALT: 49, PUMICE: 50, OBSIDIAN: 51, SULFUR: 52, ASH: 53,  // かざん(geo)
-  CORAL1: 54, CORAL2: 55, SEAGRASS: 56, HOSHIZUNA: 57, GOMI: 58          // うみ(sea)
+  CORAL1: 54, CORAL2: 55, SEAGRASS: 56, HOSHIZUNA: 57, GOMI: 58,         // うみ(sea)
+  BFTAG: 59, BFBOX: 60                                                  // ブラックフライデー(event)
 };
 
 // タイル番号(テクスチャアトラス 16x16)
@@ -500,7 +507,8 @@ const TILE = {
   TABLE_TOP: 41, TABLE_SIDE: 42, CHAIR_TOP: 43, CHAIR_SIDE: 44, BED_TOP: 45, BED_SIDE: 46, SHELF: 47, LAMP: 48, LAMP_TOP: 49,
   DOOR: 50, DOOR_OPEN: 51, KITCHEN_TOP: 52, KITCHEN_SIDE: 53, KAWARA: 54, SHISA: 55, SHISA_TOP: 56, TATAMI: 57,
   LAVA: 58, BASALT: 59, PUMICE: 60, OBSIDIAN: 61, SULFUR: 62, ASH: 63,
-  CORAL1: 64, CORAL2_TOP: 65, CORAL2_SIDE: 66, SEAGRASS: 67, HOSHIZUNA: 68, GOMI: 69
+  CORAL1: 64, CORAL2_TOP: 65, CORAL2_SIDE: 66, SEAGRASS: 67, HOSHIZUNA: 68, GOMI: 69,
+  BF_TAG: 70, BF_BOX_TOP: 71, BF_BOX_SIDE: 72
 };
 
 // info: [ひらがな(1・2年), ふりがな(3・4年), 漢字(5・6年)]
@@ -723,6 +731,28 @@ def(B.COBWEB, {
   chem: null
 });
 
+
+// ---- ブラックフライデーの ブロック(event: 図鑑・「ぜんぶの ブロック」には いれない) ----
+def(B.BFTAG, {
+  key: 'bftag', name: 'セールの ふだ', kind: 'ブラックフライデー', opaque: true, solid: true, event: true,
+  tiles: { all: TILE.BF_TAG },
+  info: [
+    'セールの ふだだよ。「50%オフ」は はんがく。 100えんの ものが 50えんに なるよ。',
+    '「30%オフ」は「3{割|わり}びき」。 1000{円|えん}の ものが 700{円|えん}に なるよ。 パーセントは 100こに たいする わりあいだよ。',
+    '「30%OFF」は 定価の30%を 引くこと。 1000円×(1−0.3)=700円。 割引額÷定価×100 が 割引率(%)。'
+  ],
+  chem: null
+});
+def(B.BFBOX, {
+  key: 'bfbox', name: 'くろい プレゼントばこ', kind: 'ブラックフライデー', opaque: true, solid: true, event: true,
+  tiles: { top: TILE.BF_BOX_TOP, side: TILE.BF_BOX_SIDE, bottom: TILE.BF_BOX_SIDE },
+  info: [
+    'ブラックフライデーの プレゼントばこ。 11がつの さいごの きんようびは、おみせが セールを する ひなんだって。',
+    'ブラックフライデーは、アメリカで 11{月|がつ}の 4ばんめの 金曜日。 おみせが セールで たくさん うれるので、{帳簿|ちょうぼ}が{黒字|くろじ}に なる ひ…という せつが あるよ。',
+    'ブラックフライデーは米国の感謝祭(11月第4木曜)の翌日の金曜日で、年末商戦の始まり。小売が黒字(black ink)になる日という説が有名。'
+  ],
+  chem: null
+});
 
 // ---- はたけの ブロック(farm: 図鑑・「ぜんぶの ブロック」には いれない) ----
 // やさい: 3だんかい(め → そだちちゅう → みのり)。たねは おくと め に なる
@@ -1030,6 +1060,20 @@ function makeAtlas() {
       '...##########...', '....#.#..#.#....', '................', '................'];
     fill(TILE.LANTERN, [228, 128, 28], 18, 36, (x, y, c) => (face[y][x] === '#' ? [255, 226 - (y % 3) * 10, 90, 255] : pumpkinSide(x, y, c)));
   })();
+  // ブラックフライデー: セールの ふだ(赤+金のふち+白い %) / くろい プレゼントばこ(黒+金の リボン)
+  fill(TILE.BF_TAG, [206, 32, 44], 10, 70, (x, y, c) => {
+    const e = Math.min(x, y, S - 1 - x, S - 1 - y);
+    if (e === 0) return [150, 100, 10, 255];
+    if (e === 1) return [248, 208, 70, 255];
+    const ring = (cx, cy) => { const d = Math.hypot(x - cx, y - cy); return d >= 1.2 && d <= 2.4; };
+    if (ring(5, 5) || ring(10.5, 10.5) || Math.abs((x + y) - 15) <= 0.6) return [255, 255, 255, 255];
+    return null;
+  });
+  fill(TILE.BF_BOX_TOP, [26, 26, 32], 8, 71, (x, y, c) => {
+    if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return [255, 224, 100, 255];
+    return (x === 7 || x === 8 || y === 7 || y === 8) ? [244, 200, 50, 255] : null;
+  });
+  fill(TILE.BF_BOX_SIDE, [26, 26, 32], 8, 72, (x, y, c) => ((x === 7 || x === 8) ? [244, 200, 50, 255] : (y === 0 || y === 15 ? [60, 60, 70, 255] : null)));
   // クモの巣: すきまは とうめい
   fill(TILE.COBWEB, [240, 240, 245], 0, 37, (x, y, c) => {
     const dx = x - 7.5, dy = y - 7.5, r = Math.sqrt(dx * dx + dy * dy);
@@ -2603,7 +2647,7 @@ function openInventory(opts) {
   opts = (opts && opts.onPick) ? opts : (opts && opts.allowClear ? opts : {});
   const cur0 = opts.onPick ? (G.program && G.program.block) : G.hotbar[G.slot];
   let html = '<p class="note">' + (opts.onPick ? T('ロボットが つかう ブロックを えらんでね。') : T('えらんだブロックは、いまの スロット(') + (G.slot + 1) + T(')に はいるよ。')) + '</p><div class="grid">';
-  for (const id of PLACEABLE.concat(hwInvBlocks(), farmInvBlocks(), furnInvBlocks(), geoInvBlocks(), seaInvBlocks())) {
+  for (const id of PLACEABLE.concat(hwInvBlocks(), bfInvBlocks(), farmInvBlocks(), furnInvBlocks(), geoInvBlocks(), seaInvBlocks())) {
     const cur = cur0 === id ? ' cur' : '';
     html += '<button class="cell' + cur + '" data-id="' + id + '"><img alt="" src="' + blockIconURL(id, 64) + '"><span>' + T(BLOCKS[id].name) + '</span></button>';
   }
@@ -3385,6 +3429,7 @@ function eventOn() {
 }
 function loadEventBanner() {
   const el = $('evtBanner');
+  if (el && bfOn()) { drawBfBanner(el); return; }
   if (!el || !eventOn()) return;
   const left = Math.round((new Date(EVT.end) - new Date(evtToday())) / 86400000);
   const draw = (g) => {
@@ -3415,6 +3460,95 @@ function earnFlush() {
       if (earnQ.length) setTimeout(earnFlush, 400);
     } // それいがい(ネットなど)は のこして、あとで もういちど
   });
+}
+
+// ===== ブラックフライデー(11/27〜11/30): ミッション5つ + セールの さんすうクイズ =====
+// 2つ クリアで「セールの ふだ」、5つ ぜんぶで「くろい プレゼントばこ」(もちものに はいる)。進みは この たんまつに ほぞん
+const BF = { start: '2026-11-27', end: '2026-11-30' };
+function bfDay() { return new Date(hwNow() + 9 * 3600000).toISOString().slice(0, 10); }
+function bfOn() {
+  const d = bfDay();
+  if (d > BF.end) return false;
+  if (d >= BF.start) return true;
+  const p = loadPlayer();
+  return !!(p && p.auth && EVT.demoIds.indexOf(String(p.id)) >= 0);   // 始まる前は テストIDだけ
+}
+function bfMode(ph, left) { return bfOn() && (ph || hwPhase()) === 'off' && (left === undefined ? hwPrankLeft() : left) === 0; }
+function bfKey() { return 'sgk-bf2026' + (typeof userKeySuffix === 'function' ? userKeySuffix() : ''); }
+let bfSt = null;
+function bfLoad() {
+  if (bfSt) return bfSt;
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(bfKey()) || 'null'); } catch (e) { o = null; }
+  bfSt = { base: null, tag: false, box: false, quiz: false, seenBtn: false };
+  if (o && typeof o === 'object') { bfSt.base = o.base && typeof o.base === 'object' ? o.base : null; bfSt.tag = !!o.tag; bfSt.box = !!o.box; bfSt.quiz = !!o.quiz; bfSt.seenBtn = !!o.seenBtn; }
+  return bfSt;
+}
+function bfSave() { try { localStorage.setItem(bfKey(), JSON.stringify(bfSt)); } catch (e) { /* 何もしない */ } }
+function bfInvBlocks() { const s = bfLoad(), a = []; if (s.tag) a.push(B.BFTAG); if (s.box) a.push(B.BFBOX); return a; }
+const BF_Q = [
+  { q: '100{円|えん}の ものが 50%オフ(はんがく)。 いくらに なる？', c: [50, 150, 200], a: 50 },
+  { q: '1000{円|えん}の ものが 30%オフ。 いくらに なる？', c: [300, 700, 970], a: 700 },
+  { q: '2400{円|えん}の ものが 25%オフ。 いくらに なる？', c: [600, 1800, 2375], a: 1800 }
+];
+function bfSteps() {
+  const s = bfLoad(), c = G.counters || {};
+  if (!s.base && G.started) { s.base = { placed: c.placed || 0, inspected: c.inspected || 0, labMade: c.labMade || 0, runs: c.runs || 0 }; bfSave(); }
+  const b = s.base || { placed: 0, inspected: 0, labMade: 0, runs: 0 };
+  const d = k => Math.max(0, (c[k] || 0) - (b[k] || 0));
+  return [
+    { icon: '🧱', t: 'ブロックを 30こ おこう', n: Math.min(30, d('placed')), max: 30 },
+    { icon: '🔍', t: 'ブロックを 5かい しらべよう', n: Math.min(5, d('inspected')), max: 5 },
+    { icon: '🧪', t: '{実験|じっけん}で なにかを 1つ つくろう', n: Math.min(1, d('labMade')), max: 1 },
+    { icon: '🤖', t: 'ロボットの プログラムを 1かい うごかそう', n: Math.min(1, d('runs')), max: 1 },
+    { icon: '🧮', t: 'セールの さんすうクイズに こたえよう', n: s.quiz ? 1 : 0, max: 1 }
+  ].map(x => ({ ...x, ok: x.n >= x.max }));
+}
+function bfCheck() {
+  const s = bfLoad(), st = bfSteps(), n = st.filter(x => x.ok).length;
+  if (n >= 2 && !s.tag) { s.tag = true; bfSave(); toast('🛍️ ' + T('ミッション 2つ クリア！「セールの ふだ」を ゲット！ もちものに はいったよ')); playSound('found'); }
+  if (n >= 5 && !s.box) { s.box = true; bfSave(); toast('🎁 ' + T('ぜんぶ クリア！「くろい プレゼントばこ」を ゲット！ もちものに はいったよ')); playSound('found'); }
+  return n;
+}
+function renderBfBtn(b) {
+  const show = !!G.started;
+  b.style.display = show ? 'flex' : 'none';
+  if (!show) return;
+  const n = bfCheck();
+  const ic = b.querySelector('.ic'); if (ic && ic.textContent !== '🛍️') ic.textContent = '🛍️';
+  const html = T('セール ' + n + '/5');
+  const lb = b.querySelector('.lb'); if (lb.innerHTML !== html) lb.innerHTML = html;
+  b.classList.toggle('pulse', n < 5 && !bfLoad().seenBtn);
+}
+function openBf() {
+  const s = bfLoad(); s.seenBtn = true; bfSave();
+  const st = bfSteps(), n = bfCheck(), lv = Math.min(3, Math.max(1, G.level || 1)), Q = BF_Q[lv - 1];
+  const left = Math.max(0, Math.round((Date.parse(BF.end + 'T00:00:00+09:00') - Date.parse(bfDay() + 'T00:00:00+09:00')) / 86400000));
+  let html = '<div class="ans" style="border-color:#f4c832;background:#1a1a20;color:#fff">🛍️ ' + T('ブラックフライデー！ 11/27〜11/30。ミッションを クリアして、ブロックを ゲットしよう') +
+    '<div style="margin-top:4px;font-weight:900;color:#f4c832">' + (left > 0 ? T('11/30まで あと') + ' ' + left + T('{日|にち}') : T('きょうが さいご！')) + '</div></div>';
+  html += '<ul class="mlist" style="margin-top:8px">';
+  st.forEach(x => {
+    html += '<li class="' + (x.ok ? 'done' : '') + '"><span class="st">' + (x.ok ? '✅' : '⬜') + '</span><span>' + x.icon + ' ' + T(x.t) + (x.max > 1 ? ' (' + x.n + '/' + x.max + ')' : '') + '</span></li>';
+  });
+  html += '</ul>';
+  html += '<p class="note">🏷️ ' + T('2つ クリアで「セールの ふだ」、5つ ぜんぶで「くろい プレゼントばこ」が もちものに はいるよ。') + '</p>';
+  if (!s.quiz) {
+    html += '<div class="ans" style="margin-top:8px"><b>🧮 ' + T('セールの さんすう') + '</b><p>' + T(Q.q) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
+    Q.c.forEach(v => { html += '<button class="btn sub bfq" data-v="' + v + '">' + v + T('{円|えん}') + '</button>'; });
+    html += '</div></div>';
+  } else html += '<p style="text-align:center;font-weight:900">🧮 ' + T('クイズ せいかい！') + '</p>';
+  if (n >= 5) html += '<p style="text-align:center;font-weight:900;font-size:18px">🎁 ' + T('ぜんぶ クリア！ おめでとう！') + '</p>';
+  const body = openModal('🛍️ ' + T('ブラックフライデー'), html, 'bf');
+  body.querySelectorAll('.bfq').forEach(el => el.addEventListener('click', () => {
+    if (+el.dataset.v === Q.a) { s.quiz = true; bfSave(); playSound('found'); toast('🧮 ' + T('せいかい！')); openBf(); }
+    else { playSound('select'); toast('🤔 ' + T('おしい！ もういちど かんがえてみよう')); }
+  }));
+}
+function drawBfBanner(el) {
+  const left = Math.max(0, Math.round((Date.parse(BF.end + 'T00:00:00+09:00') - Date.parse(bfDay() + 'T00:00:00+09:00')) / 86400000));
+  el.innerHTML = '<div class="bfb"><div class="bfb-h"><span class="bfb-p">🛍️</span><b>' + T('ブラックフライデー') + '</b><span class="bfb-d">' +
+    (bfDay() < BF.start ? T('11/27から！') : (left > 0 ? T('11/30まで あと') + ' ' + left + T('{日|にち}') : T('きょうが さいご！'))) + '</span></div>' +
+    '<div class="bfb-t">' + T('ミッションを クリアすると、げんていブロック「セールの ふだ」と「くろい プレゼントばこ」が もらえるよ。セールの さんすうクイズも あるよ！') + '</div></div>';
 }
 
 // ===== ハロウィン ランタンの しゅうげき(10/22〜11/7) =====
@@ -3487,6 +3621,8 @@ function renderHwBtn(ph) {
   const b = $('hwBtn'); if (!b) return;
   ph = ph || hwPhase();
   const left = hwPrankLeft();
+  if (bfMode(ph, left)) { renderBfBtn(b); return; }
+  { const ic = b.querySelector('.ic'); if (ic && ic.textContent !== '🎃') ic.textContent = '🎃'; }
   const show = G.started && ((ph === 'prep') || (ph === 'night' && G.hw.seen) || left > 0);
   b.style.display = show ? 'flex' : 'none';
   if (!show) return;
@@ -3501,6 +3637,7 @@ function renderHwBtn(ph) {
 }
 function openHw() {
   const ph = hwPhase(), left = hwPrankLeft();
+  if (bfMode(ph, left)) { openBf(); return; }
   let html = '';
   if (!G.hw.visited) {
     const days = Math.round((Date.parse(HW.last + 'T00:00:00+09:00') - Date.parse(hwDay(hwNow()) + 'T00:00:00+09:00')) / 86400000);
